@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>学习宝贝 - 宠物养成</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  :root {
+    --cream:#FFF8F0; --warm-white:#FFFDF9;
+    --orange:#FF7B54; --orange-light:#FFB085; --orange-pale:#FFF0E8;
+    --yellow:#FFD166; --yellow-pale:#FFF8D6;
+    --green:#73C7A1; --green-pale:#E8F7F0;
+    --blue:#6BBFD4; --blue-pale:#E6F5F9;
+    --pink:#FF9BB3; --pink-pale:#FFE8EF;
+    --purple:#A78BFA;
+    --text-dark:#3D2C2C; --text-mid:#7A6060; --text-light:#B8A8A8;
+    --shadow:0 4px 20px rgba(61,44,44,0.08);
+    --shadow-hover:0 8px 30px rgba(61,44,44,0.15);
+    --radius:20px; --radius-sm:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text-dark);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;}
+  #app{width:100%;max-width:420px;min-height:100vh;background:var(--warm-white);position:relative;overflow:hidden;}
+  .nav-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;padding:8px 0 20px;box-shadow:0 -4px 20px rgba(61,44,44,0.08);z-index:100;border-radius:24px 24px 0 0;}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 0;transition:transform 0.2s;}
+  .nav-item:active{transform:scale(0.92);}
+  .nav-icon{font-size:26px;line-height:1;position:relative;}
+  .nav-badge{position:absolute;top:-4px;right:-8px;background:var(--orange);color:white;font-size:10px;font-weight:800;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .nav-label{font-size:11px;font-weight:700;color:var(--text-light);transition:color 0.2s;}
+  .nav-item.active .nav-label{color:var(--orange);}
+  .screen{display:none;min-height:100vh;padding-bottom:90px;animation:fadeIn 0.3s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+  .page-header{padding:20px 20px 0;display:flex;align-items:center;gap:10px;}
+  .page-title{font-size:22px;font-weight:900;}
+  .card{background:white;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin:12px 16px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:14px 24px;border-radius:50px;font-size:16px;font-weight:800;border:none;cursor:pointer;transition:all 0.2s;font-family:inherit;}
+  .btn:active{transform:scale(0.95);}
+  .btn-primary{background:linear-gradient(135deg,var(--orange),#FF5733);color:white;box-shadow:0 4px 15px rgba(255,123,84,0.4);}
+  .btn-green{background:linear-gradient(135deg,var(--green),#5BB88A);color:white;box-shadow:0 4px 15px rgba(115,199,161,0.4);}
+  .btn-blue{background:linear-gradient(135deg,var(--blue),#4AABCB);color:white;box-shadow:0 4px 15px rgba(107,191,212,0.4);}
+  .btn-ghost{background:var(--cream);color:var(--text-mid);border:2px solid #EEE;}
+  .btn-sm{padding:8px 16px;font-size:13px;border-radius:30px;}
+  .btn-full{width:100%;}
+  .input-field{width:100%;padding:14px 18px;border-radius:var(--radius-sm);border:2px solid #EEE;font-family:inherit;font-size:16px;font-weight:600;color:var(--text-dark);background:white;outline:none;transition:border-color 0.2s;}
+  .input-field:focus{border-color:var(--orange);}
+  .select-field{width:100%;padding:12px 16px;border-radius:var(--radius-sm);border:2px solid #EEE;font-family:inherit;font-size:15px;font-weight:600;color:var(--text-dark);background:white;outline:none;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B8A8A8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;}
+  .select-field:focus{border-color:var(--orange);}
+  .section-title{font-size:15px;font-weight:800;color:var(--text-mid);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .section-card-title{font-size:17px;font-weight:900;color:var(--text-dark);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+  .empty-state{text-align:center;padding:28px 20px;color:var(--text-light);}
+  .empty-state-emoji{font-size:36px;display:block;margin-bottom:8px;}
+  .empty-state-text{font-size:13px;font-weight:600;line-height:1.6;}
+  .stat-bar-wrap{margin-bottom:10px;}
+  .stat-bar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .stat-label{font-size:13px;font-weight:700;color:var(--text-mid);}
+  .stat-value{font-size:12px;font-weight:700;color:var(--text-light);}
+  .stat-bar-bg{background:#F0EDEA;border-radius:10px;height:12px;overflow:hidden;}
+  .stat-bar-fill{height:100%;border-radius:10px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+  .bar-food{background:linear-gradient(90deg,var(--orange-light),var(--orange));}
+  .bar-water{background:linear-gradient(90deg,var(--blue),#4AABCB);}
+  .bar-happy{background:linear-gradient(90deg,var(--pink),#FF7AA0);}
+
+  /* CHILD SELECT */
+  #screen-childselect{background:linear-gradient(160deg,#FFF5EC,#F0F5FF);min-height:100vh;padding:40px 24px 100px;}
+  .child-cards{display:flex;flex-direction:column;gap:14px;}
+  .child-card{background:white;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;cursor:pointer;transition:all 0.2s;}
+  .child-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+  .child-card:active{transform:scale(0.97);}
+  .add-child-btn{background:white;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;border:3px dashed #DDD;transition:all 0.2s;width:100%;font-family:inherit;}
+  .add-child-btn:hover{border-color:var(--orange);background:var(--orange-pale);}
+
+  /* ADOPT */
+  #screen-adopt{padding:28px 24px 100px;}
+  .pet-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+  .pet-option{background:white;border-radius:var(--radius);padding:14px 8px;text-align:center;cursor:pointer;border:3px solid transparent;transition:all 0.25s;box-shadow:var(--shadow);}
+  .pet-option.selected{border-color:var(--orange);background:var(--orange-pale);transform:translateY(-3px) scale(1.03);}
+  .pet-emoji-big{font-size:40px;display:block;margin-bottom:4px;}
+  .pet-name-opt{font-size:11px;font-weight:700;color:var(--text-mid);}
+  .avatar-selector{display:flex;gap:10px;justify-content:center;margin-bottom:8px;}
+  .avatar-opt{font-size:34px;cursor:pointer;padding:8px;border-radius:50%;border:3px solid transparent;transition:all 0.2s;}
+  .avatar-opt.selected{border-color:var(--orange);background:var(--orange-pale);}
+  .input-wrap{margin-bottom:14px;}
+  .input-label{font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:6px;display:block;}
+
+  /* HOME */
+  .home-hero{background:linear-gradient(160deg,#FFF5EC,#FFF8F0);padding:18px 20px 24px;position:relative;overflow:hidden;}
+  .home-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;background:radial-gradient(circle,rgba(255,209,102,0.3),transparent 70%);pointer-events:none;}
+  .home-top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .pet-stage-badge{background:var(--yellow);color:var(--text-dark);font-size:12px;font-weight:800;padding:4px 12px;border-radius:20px;}
+  .switch-child-btn{background:rgba(255,255,255,0.8);border:2px solid #EEE;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--text-mid);cursor:pointer;font-family:inherit;}
+  .pet-display{text-align:center;padding:4px 0;}
+  .pet-avatar{font-size:86px;display:block;line-height:1;margin-bottom:6px;animation:float 3s ease-in-out infinite;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+  .stats-section{padding:14px 16px;}
+  .home-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px 16px;}
+  .action-card{border-radius:var(--radius);padding:16px 12px;text-align:center;cursor:pointer;transition:all 0.2s;border:none;font-family:inherit;}
+  .action-card:active{transform:scale(0.95);}
+  .action-card-emoji{font-size:30px;display:block;margin-bottom:6px;}
+  .action-card-label{font-size:14px;font-weight:800;}
+  .action-task{background:linear-gradient(135deg,#FFF0E8,#FFE4D5);}
+  .action-task .action-card-label{color:var(--orange);}
+  .action-care{background:linear-gradient(135deg,#E8F7F0,#D5F0E4);}
+  .action-care .action-card-label{color:var(--green);}
+  .today-summary-card{margin:0 16px 10px;background:var(--yellow-pale);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;gap:12px;border:2px solid var(--yellow);}
+  .streak-badge{background:linear-gradient(135deg,var(--orange),#FF3D3D);color:white;border-radius:var(--radius);padding:10px 16px;margin:0 16px 8px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 15px rgba(255,61,61,0.25);}
+
+  /* TASKS */
+  .task-card{background:white;border-radius:var(--radius);padding:14px;margin:8px 16px;box-shadow:var(--shadow);border-left:5px solid #EEE;}
+  .task-card.status-done{border-left-color:var(--green);background:var(--green-pale);}
+  .task-card.status-pending{border-left-color:var(--yellow);background:var(--yellow-pale);}
+  .task-card.status-todo{border-left-color:var(--orange-light);}
+  .task-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px;}
+  .task-title-text{font-size:15px;font-weight:800;flex:1;margin-right:8px;}
+  .task-status-chip{font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+  .chip-todo{background:var(--orange-pale);color:var(--orange);}
+  .chip-pending{background:var(--yellow-pale);color:#CC9900;border:1.5px solid var(--yellow);}
+  .chip-done{background:var(--green-pale);color:#3A9970;}
+  .task-meta{display:flex;gap:10px;margin-bottom:7px;flex-wrap:wrap;}
+  .task-meta-item{font-size:12px;color:var(--text-mid);font-weight:600;}
+  .task-reward{display:flex;align-items:center;gap:5px;background:var(--orange-pale);padding:4px 10px;border-radius:10px;font-size:12px;font-weight:700;color:var(--orange);width:fit-content;margin-bottom:8px;}
+
+  /* CARE */
+  .care-hero{background:linear-gradient(160deg,#E8F7F0,#FFF5EC);padding:20px 20px 24px;text-align:center;}
+  .care-pet{font-size:76px;animation:float 3s ease-in-out infinite;display:inline-block;}
+  .care-tokens{background:linear-gradient(135deg,var(--orange),#FF5733);color:white;border-radius:var(--radius);padding:12px 18px;margin:0 16px 8px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 15px rgba(255,123,84,0.3);}
+  .care-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px;}
+  .care-action{background:white;border-radius:var(--radius);padding:16px 10px;text-align:center;cursor:pointer;box-shadow:var(--shadow);transition:all 0.25s;font-family:inherit;border:none;}
+  .care-action:hover{transform:translateY(-3px);box-shadow:var(--shadow-hover);}
+  .care-action:active{transform:scale(0.95);}
+  .care-action.disabled{opacity:0.5;cursor:not-allowed;filter:grayscale(0.3);}
+  .care-action.disabled:hover{transform:none;box-shadow:var(--shadow);}
+  .care-action-emoji{font-size:34px;display:block;margin-bottom:6px;}
+  .care-action-name{font-size:14px;font-weight:800;color:var(--text-dark);margin-bottom:3px;}
+  .care-action-effect{font-size:11px;font-weight:600;color:var(--text-mid);}
+
+  /* GROWTH */
+  .stage-display{background:linear-gradient(160deg,#F0F5FF,#FFF5EC);padding:26px 20px;text-align:center;}
+  .stage-pet-big{font-size:76px;margin-bottom:8px;display:block;animation:float 3s ease-in-out infinite;}
+  .level-progress-bar{background:#F0EDEA;border-radius:10px;height:14px;overflow:hidden;margin:8px 0;}
+  .level-progress-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--purple),#8B5CF6);transition:width 0.8s cubic-bezier(0.34,1.56,0.64,1);}
+  .record-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F5F0EC;}
+  .record-item:last-child{border-bottom:none;}
+
+  /* PARENT */
+  .parent-section{padding:10px 16px;}
+  .child-tab-bar{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;}
+  .child-tab{background:white;border:2px solid #EEE;border-radius:30px;padding:7px 16px;font-size:13px;font-weight:700;color:var(--text-mid);cursor:pointer;white-space:nowrap;font-family:inherit;transition:all 0.2s;}
+  .child-tab.active{background:var(--orange);border-color:var(--orange);color:white;}
+  .confirm-card{background:var(--yellow-pale);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;border-left:5px solid var(--yellow);}
+  .add-task-form{background:white;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .form-row{margin-bottom:14px;}
+  .form-label{font-size:13px;font-weight:700;color:var(--text-mid);margin-bottom:6px;display:block;}
+
+  /* OVERLAYS */
+  .overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(61,44,44,0.85);z-index:950;display:none;align-items:center;justify-content:center;}
+  .overlay.show{display:flex;}
+  .overlay-box{background:white;border-radius:28px;padding:30px 24px;width:88%;max-width:320px;text-align:center;animation:popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes popIn{from{transform:scale(0.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .pin-dots{display:flex;gap:10px;justify-content:center;margin-bottom:18px;}
+  .pin-dot{width:14px;height:14px;border-radius:50%;background:#EEE;border:2px solid #DDD;transition:all 0.2s;}
+  .pin-dot.filled{background:var(--orange);border-color:var(--orange);}
+  .pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+  .pin-key{padding:14px;border-radius:14px;border:2px solid #EEE;background:white;font-size:20px;font-weight:800;color:var(--text-dark);cursor:pointer;font-family:inherit;transition:all 0.15s;}
+  .pin-key:active{background:var(--orange-pale);border-color:var(--orange);}
+  .pin-key.empty{background:transparent;border-color:transparent;cursor:default;}
+
+  .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.8);background:rgba(61,44,44,0.92);color:white;padding:14px 22px;border-radius:var(--radius);font-size:15px;font-weight:700;text-align:center;z-index:999;opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;max-width:260px;}
+  .toast.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  .toast-emoji{font-size:26px;display:block;margin-bottom:4px;}
+  .levelup-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:990;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+  .levelup-overlay.show{opacity:1;pointer-events:all;}
+  .levelup-box{background:white;border-radius:30px;padding:34px 28px;text-align:center;max-width:300px;width:90%;animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+  .stars-container{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:980;overflow:hidden;}
+  .star{position:absolute;font-size:20px;animation:starFall 1.5s ease-in forwards;}
+  @keyframes starFall{0%{transform:translateY(-20px) scale(0);opacity:0;}30%{opacity:1;transform:translateY(0) scale(1.3);}100%{transform:translateY(100vh) scale(0.5) rotate(360deg);opacity:0;}}
+  .care-flash{position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle,rgba(255,209,102,0.4),transparent);pointer-events:none;opacity:0;z-index:500;transition:opacity 0.3s;}
+  .care-flash.show{opacity:1;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-thumb{background:#DDD;border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- CHILD SELECT -->
+  <div id="screen-childselect" class="screen active">
+    <div style="text-align:center;padding-top:10px;margin-bottom:14px;font-size:44px">🌈</div>
+    <h1 style="font-size:26px;font-weight:900;text-align:center;margin-bottom:4px">你好呀！</h1>
+    <p style="font-size:14px;color:var(--text-mid);font-weight:600;text-align:center;margin-bottom:28px">点击你的名字，开始今天的学习！</p>
+    <div class="child-cards" id="child-cards-list"></div>
+  </div>
+
+  <!-- ADOPT -->
+  <div id="screen-adopt" class="screen">
+    <div style="text-align:center;padding-top:8px;margin-bottom:8px;font-size:38px">🐾</div>
+    <h2 style="font-size:24px;font-weight:900;text-align:center;margin-bottom:4px">领养专属宠物！</h2>
+    <p style="font-size:13px;color:var(--text-mid);font-weight:600;text-align:center;margin-bottom:20px">完成学习任务，一起成长吧～</p>
+    <div class="input-wrap">
+      <label class="input-label">宝贝的名字 👧</label>
+      <input class="input-field" id="adopt-child-name" placeholder="例如：小明、小红..." maxlength="6">
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">选择头像</label>
+      <div class="avatar-selector" id="avatar-selector">
+        <span class="avatar-opt selected" data-avatar="👦" onclick="selectAvatar('👦')">👦</span>
+        <span class="avatar-opt" data-avatar="👧" onclick="selectAvatar('👧')">👧</span>
+        <span class="avatar-opt" data-avatar="🧒" onclick="selectAvatar('🧒')">🧒</span>
+        <span class="avatar-opt" data-avatar="👶" onclick="selectAvatar('👶')">👶</span>
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">选一只宠物 🐾</label>
+      <div class="pet-selector" id="pet-selector">
+        <div class="pet-option selected" data-type="cat" onclick="selectPet('cat')"><span class="pet-emoji-big">🐱</span><span class="pet-name-opt">小猫咪</span></div>
+        <div class="pet-option" data-type="dog" onclick="selectPet('dog')"><span class="pet-emoji-big">🐶</span><span class="pet-name-opt">小狗狗</span></div>
+        <div class="pet-option" data-type="rabbit" onclick="selectPet('rabbit')"><span class="pet-emoji-big">🐰</span><span class="pet-name-opt">小兔兔</span></div>
+        <div class="pet-option" data-type="panda" onclick="selectPet('panda')"><span class="pet-emoji-big">🐼</span><span class="pet-name-opt">小熊猫</span></div>
+        <div class="pet-option" data-type="fox" onclick="selectPet('fox')"><span class="pet-emoji-big">🦊</span><span class="pet-name-opt">小狐狸</span></div>
+        <div class="pet-option" data-type="hamster" onclick="selectPet('hamster')"><span class="pet-emoji-big">🐹</span><span class="pet-name-opt">小仓鼠</span></div>
+      </div>
+    </div>
+    <div class="input-wrap">
+      <label class="input-label">给宠物起名字 ✏️</label>
+      <input class="input-field" id="adopt-pet-name" placeholder="例如：毛毛、豆豆..." maxlength="8">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doAdopt()" style="font-size:17px;padding:15px;margin-bottom:10px">🎉 开始领养！</button>
+    <button class="btn btn-ghost btn-full" onclick="goChildSelect()" style="font-size:14px">← 返回</button>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div id="main-area" style="display:none">
+
+    <!-- HOME -->
+    <div id="screen-home" class="screen active">
+      <div class="home-hero">
+        <div class="home-top-row">
+          <span class="pet-stage-badge" id="stage-badge">🥚 幼崽期</span>
+          <button class="switch-child-btn" onclick="goChildSelect()">切换 👤</button>
+        </div>
+        <div class="pet-display">
+          <span class="pet-avatar" id="home-pet-emoji">🐱</span>
+          <div style="font-size:19px;font-weight:900;margin-bottom:2px" id="home-pet-name">豆豆</div>
+          <div style="font-size:13px;color:var(--text-mid);font-weight:600" id="home-pet-mood">状态良好 😊</div>
+        </div>
+        <div style="text-align:center;margin-top:4px;font-size:13px;color:var(--text-mid);font-weight:600" id="home-child-greeting"></div>
+      </div>
+      <div class="stats-section">
+        <div class="section-title">🌡️ 宠物状态</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">🍖 饱食值</span><span class="stat-value" id="hunger-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-food" id="hunger-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">💧 水分值</span><span class="stat-value" id="water-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-water" id="water-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">😄 快乐值</span><span class="stat-value" id="happy-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-happy" id="happy-bar" style="width:50%"></div></div>
+        </div>
+      </div>
+      <div class="today-summary-card">
+        <div style="font-size:24px">📚</div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:800" id="today-summary-main">今日任务 0/0</div>
+          <div style="font-size:12px;color:var(--text-mid);font-weight:600" id="today-summary-sub">快去完成任务吧！</div>
+        </div>
+        <div style="background:var(--orange);color:white;font-size:13px;font-weight:800;padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:3px">🎮 <span id="token-count-home">0</span></div>
+      </div>
+      <div id="streak-area"></div>
+      <div class="home-actions">
+        <button class="action-card action-task" onclick="switchScreen('tasks')"><span class="action-card-emoji">📝</span><span class="action-card-label">去做任务</span></button>
+        <button class="action-card action-care" onclick="switchScreen('care')"><span class="action-card-emoji">🤗</span><span class="action-card-label">照顾宠物</span></button>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div id="screen-tasks" class="screen">
+      <div class="page-header" style="margin-bottom:2px">
+        <span style="font-size:24px">📝</span><h2 class="page-title">今日任务</h2>
+      </div>
+      <div style="padding:4px 20px 10px;font-size:13px;color:var(--text-mid);font-weight:600" id="task-date-label"></div>
+      <div id="task-list"></div>
+    </div>
+
+    <!-- CARE -->
+    <div id="screen-care" class="screen">
+      <div class="care-hero">
+        <span class="care-pet" id="care-pet-emoji">🐱</span>
+        <div style="font-size:16px;font-weight:800;margin-top:6px" id="care-pet-name">豆豆</div>
+        <div style="font-size:13px;color:var(--text-mid);font-weight:600">给我一点爱，我会更快长大！</div>
+      </div>
+      <div class="care-tokens">
+        <div style="font-size:26px">🎮</div>
+        <div style="flex:1">
+          <div style="font-size:19px;font-weight:900"><span id="care-token-count">0</span> 次互动机会</div>
+          <div style="font-size:12px;font-weight:600;opacity:0.9">完成任务可获得更多机会</div>
+        </div>
+      </div>
+      <div class="stats-section" style="padding-top:4px">
+        <div class="section-title">🌡️ 当前状态</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">🍖 饱食值</span><span class="stat-value" id="care-hunger-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-food" id="care-hunger-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">💧 水分值</span><span class="stat-value" id="care-water-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-water" id="care-water-bar" style="width:50%"></div></div>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-header"><span class="stat-label">😄 快乐值</span><span class="stat-value" id="care-happy-val">50/100</span></div>
+          <div class="stat-bar-bg"><div class="stat-bar-fill bar-happy" id="care-happy-bar" style="width:50%"></div></div>
+        </div>
+      </div>
+      <div class="care-grid">
+        <button class="care-action" onclick="doInteract('feed')"><span class="care-action-emoji">🍖</span><div class="care-action-name">喂食</div><div class="care-action-effect">饱食 +10</div></button>
+        <button class="care-action" onclick="doInteract('water')"><span class="care-action-emoji">💧</span><div class="care-action-name">喂水</div><div class="care-action-effect">水分 +10</div></button>
+        <button class="care-action" onclick="doInteract('play')"><span class="care-action-emoji">🎾</span><div class="care-action-name">陪玩</div><div class="care-action-effect">快乐 +10</div></button>
+        <button class="care-action" onclick="doInteract('walk')"><span class="care-action-emoji">🌿</span><div class="care-action-name">散步</div><div class="care-action-effect">快乐+8 水分+2</div></button>
+      </div>
+    </div>
+
+    <!-- GROWTH -->
+    <div id="screen-growth" class="screen">
+      <div class="stage-display">
+        <span class="stage-pet-big" id="growth-pet-emoji">🐱</span>
+        <div style="font-size:21px;font-weight:900" id="growth-stage-name">幼崽期</div>
+        <div style="font-size:13px;color:var(--text-mid);font-weight:600;margin-top:4px" id="growth-stage-desc"></div>
+      </div>
+      <div class="card" style="margin:12px 16px 8px">
+        <div class="section-card-title">🚀 升级进度</div>
+        <div class="level-progress-bar"><div class="level-progress-fill" id="level-progress-fill" style="width:0%"></div></div>
+        <div style="font-size:12px;color:var(--text-mid);font-weight:600;text-align:right" id="level-progress-text"></div>
+        <div style="margin-top:8px;font-size:13px;color:var(--text-mid);font-weight:600;line-height:1.6" id="growth-tip"></div>
+      </div>
+      <div class="card" style="margin:8px 16px">
+        <div class="section-card-title">📊 成长数据</div>
+        <div id="growth-stats"></div>
+      </div>
+      <div class="card" style="margin:8px 16px">
+        <div class="section-card-title">📖 成长记录</div>
+        <div id="growth-records"></div>
+      </div>
+    </div>
+
+    <!-- PARENT -->
+    <div id="screen-parent" class="screen">
+      <div class="page-header" style="margin-bottom:10px">
+        <span style="font-size:24px">👨‍👩‍👧</span>
+        <h2 class="page-title">家长中心</h2>
+        <button onclick="openPinChange()" style="margin-left:auto;background:var(--cream);border:2px solid #EEE;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--text-mid);cursor:pointer;font-family:inherit">🔑 改密码</button>
+      </div>
+      <div class="parent-section">
+        <div class="child-tab-bar" id="parent-child-tabs"></div>
+        <div class="section-card-title">⏳ 待确认任务</div>
+        <div id="pending-task-list"></div>
+        <div class="section-card-title" style="margin-top:18px">➕ 给 <span id="parent-active-child-name" style="color:var(--orange)">...</span> 添加任务</div>
+        <div class="add-task-form">
+          <div class="form-row">
+            <label class="form-label">任务名称</label>
+            <input class="input-field" id="new-task-title" placeholder="例如：数学作业、朗读课文..." style="font-size:15px">
+          </div>
+          <div class="form-row">
+            <label class="form-label">任务类型</label>
+            <select class="select-field" id="new-task-type">
+              <option value="math">📐 数学练习</option><option value="read">📖 阅读朗读</option>
+              <option value="write">✏️ 书写练字</option><option value="english">🔤 英语练习</option>
+              <option value="art">🎨 艺术创作</option><option value="sport">⚽ 运动锻炼</option>
+              <option value="other">📋 其他任务</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">预计时长</label>
+            <select class="select-field" id="new-task-duration">
+              <option value="10分钟">10 分钟</option><option value="15分钟">15 分钟</option>
+              <option value="20分钟" selected>20 分钟</option><option value="30分钟">30 分钟</option>
+              <option value="45分钟">45 分钟</option><option value="60分钟">60 分钟</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label class="form-label">奖励互动</label>
+            <select class="select-field" id="new-task-reward">
+              <option value="feed">🍖 喂食</option><option value="water">💧 喂水</option>
+              <option value="play">🎾 陪玩</option><option value="walk">🌿 散步</option>
+              <option value="any">🎲 随机</option>
+            </select>
+          </div>
+          <button class="btn btn-green btn-full" onclick="addTask()" id="add-task-btn">✅ 添加任务</button>
+          <div id="task-limit-warn" style="color:var(--orange);font-size:12px;font-weight:700;text-align:center;margin-top:8px;display:none">⚠️ 今天已添加 10 个任务，明天再来吧！</div>
+        </div>
+        <div class="section-card-title" style="margin-top:18px">📋 今日全部任务</div>
+        <div id="parent-task-list"></div>
+        <div class="section-card-title" style="margin-top:18px">👶 管理孩子</div>
+        <div id="manage-children-list"></div>
+        <button class="btn btn-blue btn-full" onclick="goAddChild()" style="margin-top:10px">➕ 添加孩子</button>
+      </div>
+    </div>
+
+  </div><!-- /main-area -->
+
+  <!-- NAV -->
+  <nav class="nav-bar" id="main-nav" style="display:none">
+    <div class="nav-item active" onclick="switchScreen('home')" id="nav-home"><div class="nav-icon">🏠</div><div class="nav-label">首页</div></div>
+    <div class="nav-item" onclick="switchScreen('tasks')" id="nav-tasks"><div class="nav-icon">📝<span class="nav-badge" id="task-badge" style="display:none">!</span></div><div class="nav-label">任务</div></div>
+    <div class="nav-item" onclick="switchScreen('care')" id="nav-care"><div class="nav-icon">🤗</div><div class="nav-label">照顾</div></div>
+    <div class="nav-item" onclick="switchScreen('growth')" id="nav-growth"><div class="nav-icon">🌱</div><div class="nav-label">成长</div></div>
+    <div class="nav-item" onclick="requestParentAccess()" id="nav-parent"><div class="nav-icon">👨‍👩‍👧<span class="nav-badge" id="parent-badge" style="display:none">!</span></div><div class="nav-label">家长</div></div>
+  </nav>
+
+  <!-- PIN OVERLAY -->
+  <div class="overlay" id="pin-overlay">
+    <div class="overlay-box">
+      <div style="font-size:34px;margin-bottom:8px">🔐</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px">家长专区</div>
+      <div style="font-size:13px;color:var(--text-mid);font-weight:600;margin-bottom:16px">请输入家长密码（默认 1234）</div>
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot" id="dot0"></div><div class="pin-dot" id="dot1"></div>
+        <div class="pin-dot" id="dot2"></div><div class="pin-dot" id="dot3"></div>
+      </div>
+      <div class="pin-grid">
+        <button class="pin-key" onclick="pinPress('1')">1</button>
+        <button class="pin-key" onclick="pinPress('2')">2</button>
+        <button class="pin-key" onclick="pinPress('3')">3</button>
+        <button class="pin-key" onclick="pinPress('4')">4</button>
+        <button class="pin-key" onclick="pinPress('5')">5</button>
+        <button class="pin-key" onclick="pinPress('6')">6</button>
+        <button class="pin-key" onclick="pinPress('7')">7</button>
+        <button class="pin-key" onclick="pinPress('8')">8</button>
+        <button class="pin-key" onclick="pinPress('9')">9</button>
+        <button class="pin-key empty" disabled></button>
+        <button class="pin-key" onclick="pinPress('0')">0</button>
+        <button class="pin-key" onclick="pinPress('⌫')">⌫</button>
+      </div>
+      <div id="pin-error" style="color:var(--orange);font-size:13px;font-weight:700;height:16px;margin-bottom:8px"></div>
+      <button onclick="closePinOverlay()" style="background:none;border:none;color:var(--text-light);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">取消</button>
+    </div>
+  </div>
+
+  <!-- PIN CHANGE -->
+  <div class="overlay" id="pin-change-overlay">
+    <div class="overlay-box">
+      <div style="font-size:34px;margin-bottom:8px">🔑</div>
+      <div style="font-size:17px;font-weight:900;margin-bottom:14px">修改家长密码</div>
+      <input id="pin-new1" class="input-field" type="tel" placeholder="输入新4位密码" maxlength="4" style="margin-bottom:10px;font-size:18px;text-align:center;letter-spacing:8px">
+      <input id="pin-new2" class="input-field" type="tel" placeholder="再次确认密码" maxlength="4" style="margin-bottom:10px;font-size:18px;text-align:center;letter-spacing:8px">
+      <div id="pin-change-error" style="color:var(--orange);font-size:13px;font-weight:700;height:16px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="closePinChange()" class="btn btn-ghost" style="flex:1;font-size:14px">取消</button>
+        <button onclick="savePinChange()" class="btn btn-primary" style="flex:1;font-size:14px">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL UP -->
+  <div class="levelup-overlay" id="levelup-overlay" onclick="closeLevelUp()">
+    <div class="levelup-box">
+      <span style="font-size:68px;display:block;margin-bottom:10px" id="levelup-emoji">🎉</span>
+      <div style="font-size:22px;font-weight:900;margin-bottom:6px" id="levelup-title">升级啦！</div>
+      <div style="font-size:13px;color:var(--text-mid);font-weight:600;margin-bottom:18px" id="levelup-sub">继续加油！</div>
+      <button class="btn btn-primary btn-full" onclick="closeLevelUp()">太棒了！🎉</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span class="toast-emoji" id="toast-emoji"></span><div id="toast-text"></div></div>
+  <div class="stars-container" id="stars-container"></div>
+  <div class="care-flash" id="care-flash"></div>
+</div>
+
+<script>
+const PET_EMOJIS={cat:['🐱','🐈','🦁'],dog:['🐶','🐕','🦮'],rabbit:['🐰','🐇','🐇'],panda:['🐼','🐼','🐻'],fox:['🦊','🦊','🦊'],hamster:['🐹','🐹','🐿️']};
+const STAGES=[
+  {id:0,name:'幼崽期',desc:'刚刚领养，需要好好照顾～',threshold:0,nextThreshold:150},
+  {id:1,name:'成长期',desc:'正在茁壮成长，越来越活泼！',threshold:150,nextThreshold:350},
+  {id:2,name:'成熟期',desc:'已经长大，是你最好的伙伴！',threshold:350,nextThreshold:999},
+];
+const TASK_TYPES={math:'📐 数学',read:'📖 阅读',write:'✏️ 书写',english:'🔤 英语',art:'🎨 艺术',sport:'⚽ 运动',other:'📋 其他'};
+const REWARD_NAMES={feed:'🍖 喂食',water:'💧 喂水',play:'🎾 陪玩',walk:'🌿 散步',any:'🎲 随机'};
+const INTERACT_EFFECTS={
+  feed:{hunger:10,water:0,happiness:0,msg:'吃得饱饱的～',emoji:'🍖'},
+  water:{hunger:0,water:10,happiness:0,msg:'喝水好健康！',emoji:'💧'},
+  play:{hunger:0,water:0,happiness:10,msg:'玩得超开心！',emoji:'🎾'},
+  walk:{hunger:0,water:2,happiness:8,msg:'散步真舒服！',emoji:'🌿'},
+};
+const MOODS=[{max:30,text:'好饿好渴... 😢'},{max:60,text:'还不错 😊'},{max:80,text:'状态良好 😄'},{max:101,text:'超级棒棒！🥳'}];
+
+// State: { parentPin, children:[{id,name,avatar,pet,interactions,tasks,growthRecords}] }
+let state=loadState();
+let activeChildId=null;
+let parentUnlocked=false;
+let parentActiveChildIndex=0;
+let adoptingSelectedPet='cat';
+let adoptingSelectedAvatar='👦';
+
+function loadState(){try{const s=localStorage.getItem('petapp-v2');if(s)return JSON.parse(s);}catch(e){}return{parentPin:'1234',children:[]};}
+function saveState(){localStorage.setItem('petapp-v2',JSON.stringify(state));}
+function getTodayStr(){return new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});}
+function getChild(id){return state.children.find(c=>c.id===id);}
+function activeChild(){return getChild(activeChildId);}
+function childTodayTasks(childId){const c=getChild(childId);if(!c)return[];const t=getTodayStr();return c.tasks.filter(t2=>t2.date===t);}
+
+window.addEventListener('load',()=>{
+  document.getElementById('task-date-label').textContent='📅 '+getTodayStr();
+  renderChildSelectScreen();
+  showScreen('childselect');
+});
+
+function renderChildSelectScreen(){
+  const list=document.getElementById('child-cards-list');
+  let html='';
+  state.children.forEach(child=>{
+    const pet=child.pet;
+    const emoji=PET_EMOJIS[pet.type]?.[pet.stage]||'🐾';
+    const stage=STAGES[pet.stage];
+    const tasks=childTodayTasks(child.id);
+    const done=tasks.filter(t=>t.status==='done').length;
+    html+=`<div class="child-card" onclick="enterAsChild('${child.id}')">
+      <div style="font-size:48px;line-height:1">${child.avatar||'👦'}</div>
+      <div style="flex:1">
+        <div style="font-size:19px;font-weight:900;margin-bottom:2px">${child.name}</div>
+        <div style="font-size:13px;color:var(--text-mid);font-weight:600">${emoji} ${pet.name} · 今日 ${done}/${tasks.length}</div>
+        <div style="background:var(--yellow);color:var(--text-dark);font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;width:fit-content;margin-top:4px">${['🥚','🌱','🌟'][pet.stage]} ${stage.name}</div>
+      </div>
+      <div style="font-size:22px;color:#DDD">›</div>
+    </div>`;
+  });
+  html+=`<button class="add-child-btn" onclick="goAddChild()"><span style="font-size:26px">➕</span><span style="font-size:15px;font-weight:800;color:var(--text-mid)">添加孩子</span></button>`;
+  list.innerHTML=html;
+}
+
+function enterAsChild(childId){
+  activeChildId=childId;
+  document.getElementById('main-area').style.display='block';
+  document.getElementById('main-nav').style.display='flex';
+  switchScreen('home');
+}
+
+function goChildSelect(){
+  activeChildId=null;
+  document.getElementById('main-area').style.display='none';
+  document.getElementById('main-nav').style.display='none';
+  renderChildSelectScreen();
+  showScreen('childselect');
+}
+
+function goAddChild(){
+  adoptingSelectedPet='cat';
+  adoptingSelectedAvatar='👦';
+  document.getElementById('adopt-child-name').value='';
+  document.getElementById('adopt-pet-name').value='';
+  document.querySelectorAll('.pet-option').forEach(e=>e.classList.remove('selected'));
+  document.querySelector('[data-type="cat"]').classList.add('selected');
+  document.querySelectorAll('.avatar-opt').forEach(e=>e.classList.remove('selected'));
+  document.querySelector('[data-avatar="👦"]').classList.add('selected');
+  document.getElementById('main-nav').style.display='none';
+  document.getElementById('main-area').style.display='none';
+  showScreen('adopt');
+}
+
+function selectPet(type){
+  adoptingSelectedPet=type;
+  document.querySelectorAll('.pet-option').forEach(e=>e.classList.remove('selected'));
+  document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+}
+function selectAvatar(av){
+  adoptingSelectedAvatar=av;
+  document.querySelectorAll('.avatar-opt').forEach(e=>e.classList.remove('selected'));
+  document.querySelector(`[data-avatar="${av}"]`).classList.add('selected');
+}
+
+function doAdopt(){
+  const childName=document.getElementById('adopt-child-name').value.trim();
+  const petName=document.getElementById('adopt-pet-name').value.trim();
+  if(!childName){showToast('👧','请填写宝贝的名字哦！');return;}
+  if(!petName){showToast('🐾','请给宠物起个名字哦！');return;}
+  const newChild={
+    id:'c'+Date.now(),name:childName,avatar:adoptingSelectedAvatar,
+    pet:{type:adoptingSelectedPet,name:petName,stage:0,hunger:50,water:50,happiness:50,totalPoints:0},
+    interactions:0,tasks:[],growthRecords:[],
+  };
+  const today=getTodayStr();
+  ['朗读课文','数学练习','英语单词'].forEach((title,i)=>{
+    newChild.tasks.push({id:'t'+Date.now()+i,title,type:['read','math','english'][i],duration:'15分钟',rewardType:['play','feed','water'][i],status:'todo',date:today,createdAt:new Date().toISOString(),confirmedAt:null});
+  });
+  state.children.push(newChild);
+  saveState();
+  showToast('🎉',`${childName} 的 ${petName} 领养成功！`);
+  enterAsChild(newChild.id);
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+name);
+  if(el)el.classList.add('active');
+}
+function switchScreen(name){
+  showScreen(name);
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nav=document.getElementById('nav-'+name);
+  if(nav)nav.classList.add('active');
+  renderAll();
+}
+
+function renderAll(){
+  const child=activeChild();
+  if(!child)return;
+  renderHome(child);
+  renderCareScreen(child);
+  renderTaskList(child);
+  renderGrowthScreen(child);
+  renderParentScreen();
+  updateBadges(child);
+}
+
+function getPetEmoji(child){return PET_EMOJIS[child.pet.type]?.[child.pet.stage]||'🐾';}
+function getMood(pet){const avg=(pet.hunger+pet.water+pet.happiness)/3;return MOODS.find(m=>avg<m.max)?.text||MOODS[MOODS.length-1].text;}
+
+function renderHome(child){
+  const pet=child.pet;
+  document.getElementById('home-pet-emoji').textContent=getPetEmoji(child);
+  document.getElementById('home-pet-name').textContent=pet.name;
+  document.getElementById('home-pet-mood').textContent=getMood(pet);
+  document.getElementById('stage-badge').textContent=`${['🥚','🌱','🌟'][pet.stage]} ${STAGES[pet.stage].name}`;
+  document.getElementById('token-count-home').textContent=child.interactions;
+  document.getElementById('home-child-greeting').textContent=`${child.avatar} ${child.name} 的宠物`;
+  setBar('hunger',pet.hunger);setBar('water',pet.water);setBar('happy',pet.happiness);
+  const tasks=childTodayTasks(child.id);
+  const done=tasks.filter(t=>t.status==='done').length;
+  document.getElementById('today-summary-main').textContent=`今日任务 ${done}/${tasks.length}`;
+  document.getElementById('today-summary-sub').textContent=done===tasks.length&&tasks.length>0?'全部完成！真棒！🌟':`还有 ${tasks.length-done} 个任务待完成`;
+  const streak=getStreak(child);
+  document.getElementById('streak-area').innerHTML=streak>0?`<div class="streak-badge"><div style="font-size:24px">🔥</div><div style="flex:1"><div style="font-size:17px;font-weight:900">连续 ${streak} 天</div><div style="font-size:11px;font-weight:600;opacity:0.9">坚持每天完成任务！</div></div></div>`:'';
+}
+
+function setBar(type,val){
+  const c=Math.max(0,Math.min(100,val));
+  const b=document.getElementById(`${type}-bar`);const v=document.getElementById(`${type}-val`);
+  if(b)b.style.width=c+'%';if(v)v.textContent=`${Math.round(c)}/100`;
+}
+
+function renderCareScreen(child){
+  const pet=child.pet;
+  document.getElementById('care-pet-emoji').textContent=getPetEmoji(child);
+  document.getElementById('care-pet-name').textContent=pet.name;
+  document.getElementById('care-token-count').textContent=child.interactions;
+  document.getElementById('care-hunger-bar').style.width=pet.hunger+'%';document.getElementById('care-hunger-val').textContent=`${Math.round(pet.hunger)}/100`;
+  document.getElementById('care-water-bar').style.width=pet.water+'%';document.getElementById('care-water-val').textContent=`${Math.round(pet.water)}/100`;
+  document.getElementById('care-happy-bar').style.width=pet.happiness+'%';document.getElementById('care-happy-val').textContent=`${Math.round(pet.happiness)}/100`;
+  document.querySelectorAll('.care-action').forEach(btn=>{if(child.interactions<=0)btn.classList.add('disabled');else btn.classList.remove('disabled');});
+}
+
+function renderTaskList(child){
+  const tasks=childTodayTasks(child.id);
+  const container=document.getElementById('task-list');
+  if(tasks.length===0){container.innerHTML=`<div class="empty-state"><span class="empty-state-emoji">📋</span><div class="empty-state-text">今天还没有任务<br>请家长去添加任务哦～</div></div>`;return;}
+  container.innerHTML=tasks.map(task=>{
+    const sc={todo:'status-todo',pending:'status-pending',done:'status-done'}[task.status];
+    const cc={todo:'chip-todo',pending:'chip-pending',done:'chip-done'}[task.status];
+    const st={todo:'未开始',pending:'⏳ 待确认',done:'✅ 已完成'}[task.status];
+    const btn=task.status==='todo'?`<button class="btn btn-primary btn-sm" onclick="submitTask('${child.id}','${task.id}')">我完成了！</button>`:'';
+    return `<div class="task-card ${sc}">
+      <div class="task-top"><div class="task-title-text">${task.title}</div><span class="task-status-chip ${cc}">${st}</span></div>
+      <div class="task-meta"><span class="task-meta-item">${TASK_TYPES[task.type]||task.type}</span><span class="task-meta-item">⏱ ${task.duration}</span></div>
+      <div class="task-reward">${REWARD_NAMES[task.rewardType]||'🎲 随机'} 奖励</div>${btn}
+    </div>`;
+  }).join('');
+}
+
+function renderGrowthScreen(child){
+  const pet=child.pet;const stage=STAGES[pet.stage];const nextStage=STAGES[pet.stage+1];
+  document.getElementById('growth-pet-emoji').textContent=getPetEmoji(child);
+  document.getElementById('growth-stage-name').textContent=stage.name;
+  document.getElementById('growth-stage-desc').textContent=stage.desc;
+  const fill=document.getElementById('level-progress-fill');
+  const text=document.getElementById('level-progress-text');
+  const tip=document.getElementById('growth-tip');
+  if(pet.stage>=2){fill.style.width='100%';text.textContent='已达到最高阶段！🌟';tip.textContent='你的宠物已经完全长大了！';}
+  else{
+    const sp=pet.totalPoints-stage.threshold;const st2=nextStage.threshold-stage.threshold;
+    const pct=Math.min(100,Math.round(sp/st2*100));fill.style.width=pct+'%';
+    const rem=Math.max(0,nextStage.threshold-pet.totalPoints);
+    text.textContent=`${pct}% — 还需 ${rem} 点升级`;
+    tip.textContent=`💡 每次互动约 +8~10 点，大约再互动 ${Math.ceil(rem/9)} 次就能升级！`;
+  }
+  const doneTasks=child.tasks.filter(t=>t.status==='done').length;
+  document.getElementById('growth-stats').innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div style="background:var(--orange-pale);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--orange)">${doneTasks}</div><div style="font-size:12px;font-weight:600;color:var(--text-mid)">完成任务</div></div>
+    <div style="background:var(--green-pale);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--green)">${pet.totalPoints}</div><div style="font-size:12px;font-weight:600;color:var(--text-mid)">成长值</div></div>
+    <div style="background:var(--blue-pale);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:var(--blue)">${getStreak(child)}</div><div style="font-size:12px;font-weight:600;color:var(--text-mid)">连续天数</div></div>
+    <div style="background:var(--yellow-pale);border-radius:12px;padding:12px;text-align:center"><div style="font-size:20px;font-weight:900;color:#CC9900">${pet.stage}</div><div style="font-size:12px;font-weight:600;color:var(--text-mid)">当前阶段</div></div>
+  </div>`;
+  const records=[...child.growthRecords].reverse().slice(0,8);
+  document.getElementById('growth-records').innerHTML=records.length===0?`<div style="color:var(--text-light);font-size:13px;font-weight:600;padding:8px 0;text-align:center">还没有成长记录，快去照顾宠物吧！</div>`:records.map(r=>`<div class="record-item"><div style="font-size:20px">${r.emoji}</div><div style="flex:1"><div style="font-size:13px;font-weight:700">${r.desc}</div><div style="font-size:11px;color:var(--text-light);font-weight:600">${r.date}</div></div></div>`).join('');
+}
+
+function renderParentScreen(){
+  const tabBar=document.getElementById('parent-child-tabs');
+  tabBar.innerHTML=state.children.map((c,i)=>`<button class="child-tab ${i===parentActiveChildIndex?'active':''}" onclick="setParentChildTab(${i})">${c.avatar} ${c.name}</button>`).join('');
+  const child=state.children[parentActiveChildIndex];
+  if(!child){
+    document.getElementById('parent-active-child-name').textContent='...';
+    document.getElementById('pending-task-list').innerHTML='<div class="empty-state" style="padding:16px"><span class="empty-state-emoji" style="font-size:28px">👶</span><div class="empty-state-text">还没有孩子，请先添加</div></div>';
+    document.getElementById('parent-task-list').innerHTML='';
+    return;
+  }
+  document.getElementById('parent-active-child-name').textContent=child.name;
+  const pending=childTodayTasks(child.id).filter(t=>t.status==='pending');
+  document.getElementById('pending-task-list').innerHTML=pending.length===0?`<div class="empty-state" style="padding:16px"><span class="empty-state-emoji" style="font-size:26px">✅</span><div class="empty-state-text">暂无待确认任务</div></div>`:pending.map(task=>`<div class="confirm-card"><div style="font-size:14px;font-weight:800;margin-bottom:7px">${child.avatar} ${child.name} · ${task.title}</div><div class="task-meta" style="margin-bottom:9px"><span class="task-meta-item">${TASK_TYPES[task.type]}</span><span class="task-meta-item">⏱ ${task.duration}</span></div><div style="display:flex;gap:8px"><button class="btn btn-green btn-sm" onclick="confirmTask('${child.id}','${task.id}')">✅ 确认完成</button><button class="btn btn-ghost btn-sm" onclick="rejectTask('${child.id}','${task.id}')">↩️ 退回重做</button></div></div>`).join('');
+  const todayCount=childTodayTasks(child.id).length;
+  const addBtn=document.getElementById('add-task-btn');
+  const warn=document.getElementById('task-limit-warn');
+  addBtn.disabled=todayCount>=10;addBtn.style.opacity=todayCount>=10?'0.5':'1';
+  warn.style.display=todayCount>=10?'block':'none';
+  const all=childTodayTasks(child.id);
+  document.getElementById('parent-task-list').innerHTML=all.length===0?`<div class="empty-state" style="padding:14px"><span class="empty-state-emoji" style="font-size:24px">📋</span><div class="empty-state-text">今天还没有任务</div></div>`:all.map(task=>{
+    const cc={todo:'chip-todo',pending:'chip-pending',done:'chip-done'}[task.status];
+    const st={todo:'未开始',pending:'⏳ 待确认',done:'✅ 已完成'}[task.status];
+    const actionBtn=task.status==='done'?`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px;color:var(--orange)" onclick="revokeTask('${child.id}','${task.id}')">↩️ 撤回</button>`:`<button class="btn btn-ghost btn-sm" style="font-size:11px;padding:5px 10px" onclick="deleteTask('${child.id}','${task.id}')">🗑 删除</button>`;
+    return `<div class="task-card" style="margin:6px 0"><div class="task-top"><div class="task-title-text">${task.title}</div><span class="task-status-chip ${cc}">${st}</span></div><div style="display:flex;justify-content:space-between;align-items:center"><div class="task-meta"><span class="task-meta-item">${TASK_TYPES[task.type]}</span><span class="task-meta-item">⏱ ${task.duration}</span></div>${actionBtn}</div></div>`;
+  }).join('');
+  document.getElementById('manage-children-list').innerHTML=state.children.map((c,i)=>`<div style="background:white;border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;box-shadow:var(--shadow);display:flex;align-items:center;gap:12px"><span style="font-size:26px">${c.avatar}</span><div style="flex:1"><div style="font-size:14px;font-weight:800">${c.name}</div><div style="font-size:12px;color:var(--text-mid);font-weight:600">${getPetEmoji(c)} ${c.pet.name} · ${STAGES[c.pet.stage].name}</div></div>${state.children.length>1?`<button onclick="removeChild('${c.id}')" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-light)">🗑</button>`:''}</div>`).join('');
+}
+
+function setParentChildTab(index){parentActiveChildIndex=index;renderParentScreen();}
+
+function updateBadges(child){
+  const allPending=state.children.reduce((sum,c)=>sum+childTodayTasks(c.id).filter(t=>t.status==='pending').length,0);
+  const todo=childTodayTasks(child.id).filter(t=>t.status==='todo').length;
+  const pb=document.getElementById('parent-badge');const tb=document.getElementById('task-badge');
+  pb.style.display=allPending>0?'flex':'none';if(allPending>0)pb.textContent=allPending;
+  tb.style.display=todo>0?'flex':'none';if(todo>0)tb.textContent=todo;
+}
+
+function submitTask(childId,taskId){
+  const child=getChild(childId);const task=child?.tasks.find(t=>t.id===taskId);
+  if(!task||task.status!=='todo')return;
+  task.status='pending';saveState();renderAll();showToast('⏳','已提交！等待家长确认～');
+}
+
+function confirmTask(childId,taskId){
+  const child=getChild(childId);const task=child?.tasks.find(t=>t.id===taskId);
+  if(!task||task.status!=='pending')return;
+  task.status='done';task.confirmedAt=new Date().toISOString();child.interactions+=1;
+  addGrowthRecord(child,'✅',`完成任务「${task.title}」`);saveState();renderAll();
+  showToast('🎉',`${child.name} 的任务确认！\n${child.pet.name} 获得了 1 次互动机会！`);spawnStars();
+}
+
+function rejectTask(childId,taskId){
+  const child=getChild(childId);const task=child?.tasks.find(t=>t.id===taskId);
+  if(!task||task.status!=='pending')return;
+  task.status='todo';saveState();renderAll();showToast('↩️','任务已退回，加油重做！');
+}
+
+function revokeTask(childId,taskId){
+  const child=getChild(childId);const task=child?.tasks.find(t=>t.id===taskId);
+  if(!task||task.status!=='done')return;
+  task.status='todo';task.confirmedAt=null;
+  if(child.interactions>0)child.interactions-=1;
+  saveState();renderAll();showToast('↩️','已撤回确认，互动机会已收回');
+}
+
+function addTask(){
+  const child=state.children[parentActiveChildIndex];if(!child)return;
+  if(childTodayTasks(child.id).length>=10)return;
+  const title=document.getElementById('new-task-title').value.trim();
+  if(!title){showToast('⚠️','请填写任务名称！');return;}
+  child.tasks.push({id:'t'+Date.now(),title,type:document.getElementById('new-task-type').value,duration:document.getElementById('new-task-duration').value,rewardType:document.getElementById('new-task-reward').value,status:'todo',date:getTodayStr(),createdAt:new Date().toISOString(),confirmedAt:null});
+  document.getElementById('new-task-title').value='';saveState();renderAll();showToast('✅',`已给 ${child.name} 添加任务！`);
+}
+
+function deleteTask(childId,taskId){
+  const child=getChild(childId);if(!child)return;
+  child.tasks=child.tasks.filter(t=>t.id!==taskId);saveState();renderAll();
+}
+
+function removeChild(childId){
+  if(state.children.length<=1){showToast('⚠️','至少保留一个孩子');return;}
+  if(!confirm('确定要删除这个孩子的所有数据吗？'))return;
+  state.children=state.children.filter(c=>c.id!==childId);
+  if(parentActiveChildIndex>=state.children.length)parentActiveChildIndex=0;
+  saveState();renderAll();
+}
+
+function doInteract(type){
+  const child=activeChild();if(!child)return;
+  if(child.interactions<=0){showToast('😅','没有互动机会了！\n完成任务来获得更多～');return;}
+  const effect=INTERACT_EFFECTS[type];
+  child.interactions-=1;
+  child.pet.hunger=clamp(child.pet.hunger+effect.hunger);
+  child.pet.water=clamp(child.pet.water+effect.water);
+  child.pet.happiness=clamp(child.pet.happiness+effect.happiness);
+  const points=effect.hunger+effect.water+effect.happiness;
+  child.pet.totalPoints+=points;
+  addGrowthRecord(child,effect.emoji,`${effect.emoji} ${effect.msg}（+${points} 成长值）`);
+  saveState();
+  const flash=document.getElementById('care-flash');flash.classList.add('show');setTimeout(()=>flash.classList.remove('show'),500);
+  const leveledUp=checkLevelUp(child);renderAll();
+  if(!leveledUp){showToast(effect.emoji,`${child.pet.name} ${effect.msg}`);spawnStars();}
+}
+
+function clamp(val,min=0,max=100){return Math.max(min,Math.min(max,val));}
+
+function checkLevelUp(child){
+  const pet=child.pet;let newStage=pet.stage;
+  for(let i=STAGES.length-1;i>=0;i--){if(pet.totalPoints>=STAGES[i].threshold){newStage=i;break;}}
+  if(newStage>pet.stage){
+    pet.stage=newStage;const stage=STAGES[newStage];
+    addGrowthRecord(child,'🌟',`升级到${stage.name}！`);saveState();renderAll();showLevelUp(child,stage);return true;
+  }return false;
+}
+
+function addGrowthRecord(child,emoji,desc){
+  child.growthRecords.push({emoji,desc,date:new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})});
+  if(child.growthRecords.length>50)child.growthRecords=child.growthRecords.slice(-50);
+}
+
+function getStreak(child){
+  const doneDates=[...new Set(child.tasks.filter(t=>t.status==='done').map(t=>t.date))].sort().reverse();
+  if(doneDates.length===0)return 0;
+  let streak=0;const checkDate=new Date();
+  for(let i=0;i<doneDates.length;i++){
+    const d=checkDate.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'});
+    if(doneDates.includes(d)){streak++;checkDate.setDate(checkDate.getDate()-1);}else break;
+  }return streak;
+}
+
+// PIN
+let pinBuffer='';
+function getPin(){return state.parentPin||'1234';}
+function requestParentAccess(){
+  if(parentUnlocked){if(parentActiveChildIndex>=state.children.length)parentActiveChildIndex=0;switchScreen('parent');return;}
+  pinBuffer='';updatePinDots();document.getElementById('pin-error').textContent='';
+  document.getElementById('pin-overlay').classList.add('show');
+}
+function closePinOverlay(){document.getElementById('pin-overlay').classList.remove('show');pinBuffer='';updatePinDots();}
+function pinPress(val){
+  if(val==='⌫')pinBuffer=pinBuffer.slice(0,-1);
+  else if(pinBuffer.length<4)pinBuffer+=val;
+  updatePinDots();document.getElementById('pin-error').textContent='';
+  if(pinBuffer.length===4){
+    setTimeout(()=>{
+      if(pinBuffer===getPin()){closePinOverlay();parentUnlocked=true;if(parentActiveChildIndex>=state.children.length)parentActiveChildIndex=0;switchScreen('parent');}
+      else{document.getElementById('pin-error').textContent='密码错误，请重试';pinBuffer='';updatePinDots();}
+    },200);
+  }
+}
+function updatePinDots(){for(let i=0;i<4;i++){const d=document.getElementById('dot'+i);if(d)d.classList.toggle('filled',i<pinBuffer.length);}}
+function openPinChange(){document.getElementById('pin-new1').value='';document.getElementById('pin-new2').value='';document.getElementById('pin-change-error').textContent='';document.getElementById('pin-change-overlay').classList.add('show');}
+function closePinChange(){document.getElementById('pin-change-overlay').classList.remove('show');}
+function savePinChange(){
+  const p1=document.getElementById('pin-new1').value.trim();const p2=document.getElementById('pin-new2').value.trim();
+  const err=document.getElementById('pin-change-error');
+  if(!/^\d{4}$/.test(p1)){err.textContent='请输入4位数字密码';return;}
+  if(p1!==p2){err.textContent='两次密码不一致';return;}
+  state.parentPin=p1;saveState();closePinChange();showToast('🔑','家长密码已更新！');
+}
+
+// UI
+let toastTimer=null;
+function showToast(emoji,text){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-emoji').textContent=emoji;document.getElementById('toast-text').textContent=text;
+  t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function showLevelUp(child,stage){
+  const ov=document.getElementById('levelup-overlay');
+  document.getElementById('levelup-emoji').textContent=['🥚','🌱','🌟'][stage.id]||'🎉';
+  document.getElementById('levelup-title').textContent=`${child.name} 的 ${child.pet.name} 升级啦！`;
+  document.getElementById('levelup-sub').textContent=`进入${stage.name}！继续加油吧！`;
+  ov.classList.add('show');spawnStars(20);
+}
+function closeLevelUp(){document.getElementById('levelup-overlay').classList.remove('show');}
+function spawnStars(count=8){
+  const c=document.getElementById('stars-container');const emojis=['⭐','✨','🌟','💫','🎉'];
+  for(let i=0;i<count;i++){
+    const s=document.createElement('div');s.className='star';s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left=Math.random()*100+'%';s.style.top=Math.random()*30+'%';s.style.animationDelay=Math.random()*0.5+'s';
+    c.appendChild(s);setTimeout(()=>s.remove(),2000);
+  }
+}
+</script>
+</body>
+</html>
